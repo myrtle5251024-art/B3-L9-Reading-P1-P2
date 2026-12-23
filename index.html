@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>L09 Mazu Mania (P1–P2)｜高中英文互動教學影片</title>
+<style>
+  :root {
+    --bg-grid: #fdfcf7;
+    --grid-line: rgba(130, 165, 195, 0.16);
+    --ink: #1f2937;
+    --ink-soft: #4b5563;
+    --primary: #b91c1c;
+    --primary-dark: #991b1b;
+    --primary-light: #fee2e2;
+    --accent: #d97706;
+    --accent-soft: #fef3c7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --blue: #2563eb;
+    --card-bg: rgba(255, 255, 255, 0.94);
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    --tape-red: rgba(248, 113, 113, 0.42);
+    --tape-yellow: rgba(250, 204, 21, 0.48);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background-color: var(--bg-grid);
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 24px 24px;
+    overflow-x: hidden;
+  }
+
+  #app-shell {
+    width: 100%;
+    max-width: 1280px;
+    min-height: 100vh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px 14px;
+    gap: 10px;
+    transition: transform 0.25s ease;
+  }
+
+  body.force-landscape {
+    overflow: hidden;
+    background: #111827;
+  }
+  body.force-landscape #app-shell {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 100vh;
+    height: 100vw;
+    max-width: none;
+    min-height: 0;
+    transform: translate(-50%, -50%) rotate(90deg);
+    background-color: var(--bg-grid);
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 24px 24px;
+    overflow-y: auto;
+    padding: 8px 12px;
+  }
+
+  .top-header {
+    position: relative;
+    background: var(--card-bg);
+    border: 2px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .top-header::before {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: 28px;
+    width: 90px;
+    height: 20px;
+    background: var(--tape-red);
+    transform: rotate(-3deg);
+    border-radius: 2px;
+  }
+  .top-header::after {
+    content: "";
+    position: absolute;
+    top: -10px;
+    right: 36px;
+    width: 82px;
+    height: 20px;
+    background: var(--tape-yellow);
+    transform: rotate(2.5deg);
+    border-radius: 2px;
+  }
+
+  .title-block h1 {
+    margin: 0;
+    font-size: clamp(1.02rem, 2.1vw, 1.4rem);
+    display: inline-block;
+    background: linear-gradient(transparent 58%, #fde047 58%);
+    padding: 0 4px;
+  }
+  .title-meta {
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    margin-top: 3px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .badge-green { background: #dcfce7; color: #15803d; }
+  .badge-amber { background: var(--accent-soft); color: #b45309; }
+  .badge-blue { background: #dbeafe; color: #1d4ed8; }
+  .badge-red { background: var(--danger-soft); color: var(--danger); }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .student-bar {
+    background: #fef2f2;
+    border: 1.5px dashed #fca5a5;
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.86rem;
+  }
+  .student-bar.offline-warn {
+    background: #fffbeb;
+    border-color: #f59e0b;
+  }
+  .student-bar input {
+    padding: 5px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    width: 86px;
+    background: #fff;
+  }
+  .student-bar input#inp-name { width: 105px; }
+  .sync-status {
+    margin-left: auto;
+    font-size: 0.8rem;
+    color: #15803d;
+    font-weight: 700;
+  }
+  .sync-status.warn { color: #b45309; }
+  .sync-status.err { color: var(--danger); }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    transition: all 0.16s ease;
+  }
+  button:active { transform: scale(0.97); }
+  .btn {
+    padding: 7px 12px;
+    font-size: 0.86rem;
+    background: #f3f4f6;
+    color: var(--ink);
+    border: 1px solid #d1d5db;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn:hover { background: #e5e7eb; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-amber { background: #f59e0b; color: #fff; border-color: #d97706; }
+  .btn-amber:hover { background: #d97706; }
+  .btn-danger { background: #ef4444; color: #fff; border-color: #dc2626; }
+  .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-active { background: #1e293b !important; color: #fff !important; border-color: #1e293b !important; }
+  .btn-sm { padding: 4px 9px; font-size: 0.78rem; border-radius: 8px; }
+
+  .nav-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sec-tab {
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    font-size: 0.85rem;
+    color: var(--ink);
+  }
+  .sec-tab.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 3px 10px rgba(185, 28, 28, 0.25);
+  }
+  .sec-tab.locked {
+    opacity: 0.55;
+    background: #f1f5f9;
+    cursor: not-allowed;
+  }
+
+  .page-switcher {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: #e2e8f0;
+    padding: 5px;
+    border-radius: 14px;
+  }
+  .page-btn {
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    background: transparent;
+    color: #475569;
+    border: none;
+  }
+  .page-btn.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+  }
+
+  .stage-card {
+    flex: 1;
+    background: var(--card-bg);
+    border: 2px solid #cbd5e1;
+    border-radius: 18px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+    min-height: 410px;
+  }
+  .page-panel { display: none; }
+  .page-panel.active { display: block; animation: fadeIn 0.22s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px dashed #e2e8f0;
+  }
+  .panel-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .highlight-title {
+    background: linear-gradient(transparent 55%, #fecaca 55%);
+    padding: 0 6px;
+  }
+
+  .reading-box {
+    font-family: Georgia, "Times New Roman", "Noto Serif TC", serif;
+    font-size: clamp(1.06rem, 1.9vw, 1.24rem);
+    line-height: 1.95;
+    background: #fffdf7;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .sentence {
+    display: inline;
+    padding: 2px 4px;
+    border-radius: 6px;
+    transition: background 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+  }
+  .sentence:hover { background: #f1f5f9; }
+  .sentence.speaking {
+    background: #fef08a;
+    box-shadow: 0 0 0 2px #facc15;
+  }
+  .sentence.clue-flash {
+    background: #fecaca !important;
+    box-shadow: 0 0 0 3px #ef4444 !important;
+    animation: pulseClue 0.7s ease-in-out 4;
+  }
+  @keyframes pulseClue {
+    0%, 100% { background: #fecaca; }
+    50% { background: #fef08a; }
+  }
+
+  .syntax-legend {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    background: #f8fafc;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    font-size: 0.82rem;
+    font-family: system-ui, sans-serif;
+  }
+  .syntax-on .syntax-legend { display: flex; }
+  .syn-tag { padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+  .syn-s { background: #dbeafe; color: #1d4ed8; }
+  .syn-v { background: #fee2e2; color: #b91c1c; }
+  .syn-rc { background: #dcfce7; color: #15803d; }
+  .syn-par { background: #f3e8ff; color: #7e22ce; }
+
+  .syntax-on .s-subj { background: #dbeafe; color: #1e40af; padding: 1px 3px; border-radius: 4px; font-weight: 700; }
+  .syntax-on .s-verb { background: #fee2e2; color: #991b1b; padding: 1px 3px; border-radius: 4px; font-weight: 700; text-decoration: underline; }
+  .syntax-on .s-rc { background: #dcfce7; color: #166534; padding: 1px 3px; border-radius: 4px; border-bottom: 2px solid #22c55e; }
+  .syntax-on .s-par { background: #f3e8ff; color: #6b21a8; padding: 1px 3px; border-radius: 4px; font-weight: 700; }
+
+  .vocab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+  }
+  .vocab-card {
+    background: #fff;
+    border: 1.5px solid #e2e8f0;
+    border-left: 5px solid var(--primary);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .vocab-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .vocab-word { font-weight: 800; font-size: 1.02rem; color: #0f172a; }
+  .vocab-pos { font-size: 0.78rem; color: #64748b; }
+  .vocab-zh { font-size: 0.9rem; color: var(--primary); font-weight: 700; margin: 3px 0; }
+  .vocab-ex { font-size: 0.82rem; color: #475569; font-style: italic; }
+
+  .submode-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .submode-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    font-size: 0.86rem;
+  }
+  .submode-btn.active {
+    background: #0f172a;
+    color: #fff;
+    border-color: #0f172a;
+  }
+
+  .five-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .point-card {
+    background: #fff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 13px 15px;
+    position: relative;
+  }
+  .point-card h4 {
+    margin: 0 0 8px;
+    font-size: 0.96rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #0f172a;
+  }
+  .point-card p, .point-card li {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: #334155;
+    margin: 4px 0;
+  }
+  .usage-box {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: #fefce8;
+    border-left: 4px solid #eab308;
+    border-radius: 8px;
+    font-size: 0.86rem;
+  }
+
+  .notes-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  .notes-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1.5px solid #cbd5e1;
+  }
+  .notes-table th, .notes-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .notes-table th {
+    background: #f1f5f9;
+    font-weight: 800;
+    color: #1e293b;
+  }
+  .maskable {
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+  .mask-en .col-en .maskable:not(.revealed),
+  .mask-zh .col-zh .maskable:not(.revealed) {
+    background: #334155;
+    color: transparent !important;
+    user-select: none;
+    position: relative;
+  }
+  .mask-en .col-en .maskable:not(.revealed)::after,
+  .mask-zh .col-zh .maskable:not(.revealed)::after {
+    content: "點擊顯示";
+    color: #cbd5e1;
+    font-size: 0.78rem;
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .quiz-item {
+    background: #fff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .quiz-q {
+    font-weight: 700;
+    font-size: 0.96rem;
+    margin-bottom: 10px;
+    line-height: 1.55;
+  }
+  .quiz-opts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px;
+  }
+  .quiz-opt {
+    text-align: left;
+    padding: 9px 12px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #1e293b;
+  }
+  .quiz-opt:hover { background: #eff6ff; border-color: #93c5fd; }
+  .quiz-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+  .quiz-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+  .quiz-feedback {
+    margin-top: 9px;
+    font-size: 0.86rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .subtitle-bar {
+    background: rgba(15, 23, 42, 0.92);
+    color: #fff;
+    border-radius: 14px;
+    padding: 10px 16px;
+    min-height: 58px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .subtitle-bar.hidden { display: none; }
+  .sub-main { font-size: 0.98rem; font-weight: 700; line-height: 1.45; }
+  .sub-zh { font-size: 0.84rem; color: #fde68a; margin-top: 2px; }
+
+  .player-bar {
+    background: var(--card-bg);
+    border: 2px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #b91c1c, #f59e0b);
+    transition: width 0.25s linear;
+  }
+  .time-label {
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #334155;
+    min-width: 96px;
+    text-align: right;
+  }
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ctrl-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  select.rate-select {
+    padding: 6px 8px;
+    border-radius: 9px;
+    border: 1px solid #cbd5e1;
+    font-weight: 700;
+    font-size: 0.84rem;
+    background: #fff;
+  }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.62);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal-card {
+    background: #fff;
+    border-radius: 20px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 22px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    border: 3px solid #facc15;
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .stat-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat-val { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
+  .stat-lbl { font-size: 0.78rem; color: #64748b; }
+
+  @media (max-width: 640px) {
+    .stage-card { padding: 14px; }
+    .page-btn { font-size: 0.86rem; padding: 8px; }
+    .stat-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="app-shell">
+  <!-- Top Header -->
+  <header class="top-header">
+    <div class="title-block">
+      <h1>L09 Mazu Mania: A Great Pilgrimage That Unifies the People (P1–P2)</h1>
+      <div class="title-meta">
+        <span class="badge badge-green">高中英文 L09｜課文第 1–2 段精講</span>
+        <span class="badge badge-amber" id="total-duration-badge">⏱ 影片全長：06:20（380 秒）</span>
+        <span class="badge badge-blue" id="status-badge">準備就緒</span>
+        <span class="badge badge-blue" id="conn-mode-badge">偵測連線模式中...</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-sm" id="btn-landscape" onclick="toggleLandscape()">📱 橫式播放</button>
+      <button class="btn btn-sm btn-outline" onclick="openAchievementModal()">🏆 學習成就</button>
+    </div>
+  </header>
+
+  <!-- Student Info & Google Sheets Sync Bar -->
+  <section class="student-bar" id="student-bar">
+    <strong>👩‍🎓 學生簽到（回傳教師試算表）：</strong>
+    <input type="text" id="inp-class" placeholder="班級 (如 101)" />
+    <input type="text" id="inp-seat" placeholder="座號 (如 05)" />
+    <input type="text" id="inp-name" placeholder="姓名" />
+    <button class="btn btn-sm btn-primary" onclick="saveStudentInfo(true)">✅ 簽到並同步</button>
+    <span class="sync-status" id="sync-status">尚未簽到</span>
+  </section>
+
+  <!-- Paragraph Tabs + Next Button -->
+  <nav class="nav-strip">
+    <div class="section-tabs" id="section-tabs"></div>
+    <button class="btn btn-amber btn-sm" id="btn-next-sec" onclick="goNextSection()">⏭ 下一段</button>
+  </nav>
+
+  <!-- Full-Width 2-Page Switcher -->
+  <div class="page-switcher">
+    <button class="page-btn active" id="tab-page1" onclick="switchPage(1)">📖 第 1 頁：課文與單字</button>
+    <button class="page-btn" id="tab-page2" onclick="switchPage(2)">✏️ 第 2 頁：講解・筆記・測驗</button>
+  </div>
+
+  <!-- Main Content Stage -->
+  <main class="stage-card">
+    <!-- PAGE 1: Reading & Vocabulary -->
+    <section class="page-panel active" id="page-1">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="highlight-title" id="p1-title">開場總覽｜Mazu Mania (P1–P2)</span>
+        </div>
+        <div class="ctrl-group">
+          <button class="btn btn-sm" id="btn-syntax" onclick="toggleSyntax()">🔍 句構拆解</button>
+          <button class="btn btn-sm btn-outline" onclick="speakCurrentEnglishOnly()">🔊 朗讀本段英文</button>
+        </div>
+      </div>
+
+      <div class="syntax-legend">
+        <span class="syn-tag syn-s">主詞 S</span>
+        <span class="syn-tag syn-v">動詞 V / 倒裝助動詞</span>
+        <span class="syn-tag syn-rc">關係子句／補述修飾</span>
+        <span class="syn-tag syn-par">平行結構／轉折連接</span>
+      </div>
+
+      <div class="reading-box" id="reading-content"></div>
+
+      <div class="panel-title" style="font-size:1rem; margin-bottom:10px;">
+        📌 Vocabulary &amp; Idioms（點擊 🔊 聽發音）
+      </div>
+      <div class="vocab-grid" id="vocab-grid"></div>
+    </section>
+
+    <!-- PAGE 2: Explanation / Notes / Quiz -->
+    <section class="page-panel" id="page-2">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="highlight-title" id="p2-title">老師中文講解與隨堂演練</span>
+        </div>
+        <div class="submode-tabs">
+          <button class="submode-btn active" id="sub-explain" onclick="switchSubMode('explain')">💡 五大重點講解</button>
+          <button class="submode-btn" id="sub-notes" onclick="switchSubMode('notes')">📝 本段筆記重點</button>
+          <button class="submode-btn" id="sub-quiz" onclick="switchSubMode('quiz')">✅ 隨堂測驗</button>
+        </div>
+      </div>
+
+      <div id="p2-explain-view"></div>
+
+      <div id="p2-notes-view" style="display:none;">
+        <div class="notes-toolbar">
+          <strong style="font-size:1rem;">📝 本段筆記重點（主動回憶自測）</strong>
+          <button class="btn btn-sm" id="btn-mask-zh" onclick="toggleMask('zh')">🙈 遮住中文</button>
+          <button class="btn btn-sm" id="btn-mask-en" onclick="toggleMask('en')">🙈 遮住英文</button>
+          <button class="btn btn-sm btn-outline" onclick="clearMasks()">👀 全部顯示</button>
+        </div>
+        <div id="notes-table-wrap"></div>
+      </div>
+
+      <div id="p2-quiz-view" style="display:none;"></div>
+    </section>
+  </main>
+
+  <!-- Bilingual Subtitle Bar -->
+  <div class="subtitle-bar" id="subtitle-bar">
+    <div class="sub-main" id="sub-main">點擊下方「▶ 播放／繼續」開始 L09《Mazu Mania》第 1–2 段精華課！</div>
+    <div class="sub-zh" id="sub-zh">播放英文朗誦會自動切到第 1 頁；進入中文講解、筆記或測驗會自動切到第 2 頁。</div>
+  </div>
+
+  <!-- Player Control Bar -->
+  <footer class="player-bar">
+    <div class="progress-row">
+      <div class="progress-track" id="progress-track" onclick="seekByClick(event)">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="time-label" id="time-label">00:00 / 06:20</div>
+    </div>
+    <div class="controls-row">
+      <div class="ctrl-group">
+        <button class="btn btn-primary" id="btn-play" onclick="playOrResume()">▶ 播放／繼續</button>
+        <button class="btn" id="btn-pause" onclick="pausePlayback()">⏸ 暫停</button>
+        <button class="btn btn-danger" id="btn-stop" onclick="stopPlayback()">⏹ 停止</button>
+      </div>
+      <div class="ctrl-group">
+        <label style="font-size:0.82rem; font-weight:700;">語速</label>
+        <select class="rate-select" id="rate-select" onchange="updateRate(this.value)">
+          <option value="0.82">0.82x</option>
+          <option value="0.90">0.90x</option>
+          <option value="0.98" selected>0.98x (預設)</option>
+          <option value="1.10">1.10x</option>
+          <option value="1.25">1.25x</option>
+        </select>
+        <button class="btn btn-sm btn-active" id="btn-sub" onclick="toggleSubtitle()">💬 中英字幕：開</button>
+        <button class="btn btn-sm" id="btn-shadow" onclick="toggleShadowing()">🗣️ 跟讀模式：關</button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- Achievement Modal -->
+<div class="modal-backdrop" id="achievement-modal">
+  <div class="modal-card">
+    <h2 style="margin-top:0; display:flex; align-items:center; gap:8px;">🏆 今日學習成就與錯題總結卡</h2>
+    <p style="font-size:0.9rem; color:#475569; margin-top:-6px;">L09 Mazu Mania (P1–P2)｜高中英文數位閱讀課</p>
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="stat-val" id="ach-time">00:00</div>
+        <div class="stat-lbl">累計學習時間</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="ach-acc">0%</div>
+        <div class="stat-lbl">測驗一次答對率</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="ach-done">0 / 2</div>
+        <div class="stat-lbl">已解鎖段落</div>
+      </div>
+    </div>
+    <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:12px; margin-bottom:14px;">
+      <strong>📌 錯題觀念複習：</strong>
+      <ul id="ach-wrong-list" style="margin:6px 0 0; padding-left:18px; font-size:0.88rem; line-height:1.6;"></ul>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end;">
+      <button class="btn btn-primary" onclick="copyLearningLog()">📋 一鍵複製學習紀錄</button>
+      <button class="btn btn-amber" onclick="syncToSheet('學習總結回傳')">☁️ 回傳教師試算表</button>
+      <button class="btn" onclick="closeAchievementModal()">關閉</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// 【教師必看：發佈與試算表回傳設定區】
+// 1. 方式 A（直接使用 Google Apps Script 產生的 /exec 網址，或嵌入協作平台「透過網址」）：
+//    → 維持下方空字串 "" 即可，系統會自動透過 google.script.run 寫入試算表！
+// 2. 方式 B（將本 index.html 上傳至 GitHub Pages 或其他外部網站託管）：
+//    → 請務必將 Apps Script 部署產生的 `/exec` 網址貼進下方引號中再上傳！
+//    → 範例：const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycb.../exec";
+//    → 且 Apps Script 部署權限「誰可以存取」務必設為「所有人」。
+// 3. 試算表免手動建欄位：第一次成功回傳後，系統會自動新增「觀看與測驗紀錄」分頁與 10 個欄位。
+// ============================================================================
+const GAS_WEB_APP_URL = "";
+
+// ========================
+// 課程完整資料（L09 P1–P2，總時長 380 秒 = 06:20，<= 600 秒）
+// ========================
+const LESSON_SECTIONS = [
+  {
+    id: "intro",
+    label: "開場總覽",
+    title: "開場總覽｜Mazu Mania: A Great Pilgrimage That Unifies the People",
+    estSeconds: 55,
+    sentences: [
+      {
+        id: "intro-1",
+        en: "Mazu Mania: A Great Pilgrimage That Unifies the People.",
+        zh: "瘋媽祖：凝聚人心的偉大朝聖之旅。",
+        syntax: 'Mazu Mania: <span class="s-subj">A Great Pilgrimage</span> <span class="s-rc">That Unifies the People</span>.'
+      },
+      {
+        id: "intro-2",
+        en: "Reading Strategy: Understanding a Descriptive Essay — Main Idea, Details, and Conclusion.",
+        zh: "閱讀策略：認識描寫文架構——主旨、細節描寫與結尾。",
+        syntax: 'Understanding a Descriptive Essay: <span class="s-par">Main Idea, Details, and Conclusion</span>.'
+      }
+    ],
+    vocab: [
+      { word: "pilgrimage", pos: "n. [C] [ˈpɪlɡrəmɪdʒ]", zh: "朝聖之旅（延伸：pilgrim 朝聖者）", ex: "Every year, millions of pilgrims travel to Mecca out of devotion." },
+      { word: "unify", pos: "vt. [ˈjunəˌfaɪ]", zh: "使…成為一體；凝聚", ex: "The festival unifies people from all walks of life." },
+      { word: "mania", pos: "n. [C] [ˈmeniə]", zh: "瘋狂；狂熱", ex: "Mazu Mania attracts visitors from around the world." }
+    ],
+    teacherScript: [
+      { zh: "各位同學大家好！今天我們要進入第九課：Mazu Mania，瘋媽祖！副標題是 A Great Pilgrimage That Unifies the People，一場凝聚人心的偉大朝聖之旅。", en: "L09: Mazu Mania (Paragraphs 1–2)." },
+      { zh: "本課是一篇標準的「描寫文（Descriptive Essay）」，語氣客觀中性，用大量細節介紹台灣最具代表性的大甲媽祖遶境。", en: "Genre: Descriptive Essay (Main Idea -> Details -> Conclusion)." },
+      { zh: "今天我們精講第 1、2 段，有兩個段考和學測超級必考句型：第一段的 It is no exaggeration to say that...，還有第二段的「否定副詞置於句首倒裝句」never do their passion and dedication fade！我們馬上開始！", en: "Key patterns: It is no exaggeration to say that... & Negative Adverb Inversion." }
+    ],
+    fivePoints: [
+      { icon: "📘", title: "文法焦點", body: "副標題 <b>That Unifies the People</b> 為關係子句，修飾單數先行詞 A Great Pilgrimage，故動詞 unify 須加 -es 變成 <b>unifies</b>。" },
+      { icon: "🧩", title: "句構拆解", body: "本課第 1 段先以驚人數字點出主旨（Main Idea），第 2 段接著詳述日期決定方式與九天行程細節（Details）。" },
+      { icon: "🔄", title: "語氣轉折", body: "標題使用頭韻 <b>Mazu Mania</b>（雙 M 押韻），立刻營造熱鬧盛大的節慶氛圍。" },
+      { icon: "🔗", title: "搭配詞 (Collocations)", body: "<b>go on a pilgrimage</b>（去朝聖）、<b>unify the people</b>（凝聚人民）。" },
+      { icon: "✍️", title: "寫作架構", body: "描寫文（Descriptive Essay）不強調因果或衝突，而是用「主旨＋具體數據與畫面細節」讓讀者身歷其境。" }
+    ],
+    notes: [
+      { en: "pilgrimage (n.) / pilgrim (n.)", zh: "朝聖之旅 ／ 朝聖者；香客" },
+      { en: "unify (vt.)", zh: "使…成為一體；凝聚（unify the people）" },
+      { en: "Descriptive Essay", zh: "描寫文架構：Main Idea（主旨）→ Details（細節）→ Conclusion（結尾）" }
+    ],
+    quiz: []
+  },
+  {
+    id: "p1",
+    label: "P1 盛況主旨",
+    title: "Paragraph 1｜地表最盛大的生日派對",
+    estSeconds: 140,
+    sentences: [
+      {
+        id: "p1-1",
+        en: "Every year, more than five million people participate in the Mazu pilgrimage.",
+        zh: "每年都有超過五百萬人參與媽祖遶境。",
+        syntax: 'Every year, <span class="s-subj">more than five million people</span> <span class="s-verb">participate in</span> the Mazu pilgrimage.'
+      },
+      {
+        id: "p1-2",
+        en: "It is no exaggeration to say that this event might just be the world's largest and wildest birthday party.",
+        zh: "說這場盛會堪稱全世界最盛大、最狂熱的生日派對，一點也不誇張。",
+        syntax: '<span class="s-subj">It</span> <span class="s-verb">is</span> no exaggeration to say <span class="s-rc">that this event might just be the world\'s <span class="s-par">largest and wildest</span> birthday party</span>.'
+      },
+      {
+        id: "p1-3",
+        en: "The festivities do not end until the participants have celebrated for nine days and journeyed over 300 kilometers in central Taiwan.",
+        zh: "這場慶典直到參與者在中台灣慶祝了九天、跋涉超過三百公里後才結束。",
+        syntax: '<span class="s-subj">The festivities</span> <span class="s-verb">do not end</span> <span class="s-par">until</span> <span class="s-subj">the participants</span> <span class="s-verb">have <span class="s-par">celebrated</span></span> for nine days <span class="s-par">and <span class="s-verb">journeyed</span></span> over 300 kilometers in central Taiwan.'
+      },
+      {
+        id: "p1-4",
+        en: "Undoubtedly, the Mazu pilgrimage is a can't-miss event for visitors to Taiwan.",
+        zh: "無疑地，媽祖遶境是造訪台灣的遊客絕對不容錯過的盛事。",
+        syntax: '<span class="s-par">Undoubtedly</span>, <span class="s-subj">the Mazu pilgrimage</span> <span class="s-verb">is</span> a can\'t-miss event for visitors to Taiwan.'
+      }
+    ],
+    vocab: [
+      { word: "exaggeration", pos: "n. [U, C] [ɪɡˌzædʒəˈreʃən]", zh: "誇張；誇大（動詞：exaggerate）", ex: "It is no exaggeration to say that Jeff Bezos is one of the richest men on earth." },
+      { word: "festivity", pos: "n. [C] [fɛsˈtɪvətɪ]", zh: "慶典；歡慶活動（常用複數 festivities）", ex: "The festivities last for nine days in central Taiwan." },
+      { word: "undoubtedly", pos: "adv. [ʌnˈdaʊtɪdlɪ]", zh: "無疑地；毫無疑問地", ex: "A hug is undoubtedly one of the best ways to comfort someone." },
+      { word: "participate in", pos: "phr.", zh: "參與；參加（= take part in）", ex: "Over five million people participate in the Mazu pilgrimage." }
+    ],
+    teacherScript: [
+      { zh: "我們來看第一段！一開頭就用驚人的數字破題：每年超過五百萬人 participate in（參與）媽祖遶境。", en: "P1 Hook: > 5 million people participate in the pilgrimage." },
+      { zh: "第二句是課本 Language in Use 必考句型：It is no exaggeration to say that...，意思是「說…一點也不誇張」，也可以換成 It is not too much to say that...！注意 It 是虛主詞，真正的主詞是後面的 to say that 子句，用來強烈強調某件事千真萬確。", en: "Pattern: It is no exaggeration to say that... (= It is not too much to say that...)" },
+      { zh: "第三句也非常漂亮：The festivities do not end until...，這是「not... until...（直到…才…）」句型！而且 until 後面用現在完成式 have celebrated... and journeyed...，平行連接兩個過去分詞，強調九天與三百公里的盛大規模。", en: "not... until... + parallel past participles (celebrated and journeyed)." },
+      { zh: "最後一句用副詞 Undoubtedly（無疑地）修飾全句，點出全文主旨：媽祖遶境是來台遊客的 can't-miss event（不容錯過的盛事）。快來把第一段筆記抄好！", en: "Main Idea: a can't-miss event for visitors to Taiwan." }
+    ],
+    fivePoints: [
+      {
+        icon: "📘",
+        title: "文法與 Usage Tip（本段必考）",
+        body: "<b>It is no exaggeration to say that + S + V</b>（說…一點也不誇張，= It is not too much to say that...），用於強調某事實千真萬確。<div class='usage-box'><b>課本例句：</b>It is no exaggeration to say that J.K. Rowling is one of the best writers of fantasy novels.</div>"
+      },
+      { icon: "🧩", title: "句構拆解", body: "<b>do not end until...</b>（直到…才結束）；until 子句內以 <b>have [celebrated... and journeyed...]</b> 形成平行完成式動詞結構。" },
+      { icon: "🔄", title: "語氣轉折", body: "由客觀數據（5 million）轉為生動比喻（largest and wildest birthday party），最後以 <b>Undoubtedly</b> 強力總結本段主旨。" },
+      { icon: "🔗", title: "搭配詞 (Collocations)", body: "<b>participate in</b>（參與）、<b>a can't-miss event</b>（不容錯過的盛事）、<b>visitors to Taiwan</b>（造訪台灣的遊客，介系詞用 to）。" },
+      { icon: "✍️", title: "寫作架構", body: "「數據＋比喻破題法」：先拋出規模數字，再用外國人秒懂的 birthday party 比喻台灣宗教慶典，最後一句直接下主題句（Topic Sentence）。" }
+    ],
+    notes: [
+      { en: "It is no exaggeration to say that...", zh: "說…一點也不誇張（= It is not too much to say that...）" },
+      { en: "not... until...", zh: "直到…才…（The festivities do not end until...）" },
+      { en: "undoubtedly (adv.) / a can't-miss event", zh: "無疑地 ／ 不容錯過的盛事" },
+      { en: "participate in / visitors to Taiwan", zh: "參與（= take part in） ／ 造訪台灣的遊客（介系詞用 to）" }
+    ],
+    quiz: [
+      {
+        type: "是非題",
+        q: "1. (T/F) The Mazu pilgrimage festivities last for nine days and cover over 300 kilometers in northern Taiwan.",
+        options: ["True (正確)", "False (錯誤)"],
+        ans: 1,
+        clueId: "p1-3",
+        explain: "課文第 3 句明確指出是在中台灣（in central Taiwan），而非北台灣。"
+      },
+      {
+        type: "課本 Language in Use",
+        q: "2. Why does the author use the pattern 'It is no exaggeration to say that...' in Paragraph 1?",
+        options: [
+          "(A) To emphasize that something is really true.",
+          "(B) To explain that something is very complicated.",
+          "(C) To show that the author doubts the fact.",
+          "(D) To complain about the noise of the party."
+        ],
+        ans: 0,
+        clueId: "p1-2",
+        explain: "此為課本 p.229 原題！此句型用來強調某件事千真萬確、絕非誇大，故選 (A)。"
+      },
+      {
+        type: "文法彩蛋題",
+        q: "3. (文法) The festivities do not end ______ the participants have celebrated for nine days and journeyed over 300 km.",
+        options: ["(A) unless", "(B) until", "(C) although", "(D) while"],
+        ans: 1,
+        clueId: "p1-3",
+        explain: "not... until... 為固定句型，表示「直到…才…」，故選 (B) until。"
+      }
+    ]
+  },
+  {
+    id: "p2",
+    label: "P2 擲筊與起駕",
+    title: "Paragraph 2｜擲筊定時程，九天徒步不減熱情（倒裝句必考！）",
+    estSeconds: 185,
+    sentences: [
+      {
+        id: "p2-1",
+        en: "The pilgrimage, which honors the sea goddess Mazu, sets out from Dajia's Zhenlan Temple around her birthday, the twenty-third day of the third month on Taiwan's lunar calendar.",
+        zh: "這場敬奉海神媽祖的朝聖之旅，於媽祖誕辰（台灣農曆三月二十三日）前後從大甲鎮瀾宮出發。",
+        syntax: '<span class="s-subj">The pilgrimage</span>, <span class="s-rc">which honors the sea goddess Mazu</span>, <span class="s-verb">sets out</span> from Dajia\'s Zhenlan Temple around her birthday, the twenty-third day of the third month on Taiwan\'s lunar calendar.'
+      },
+      {
+        id: "p2-2",
+        en: "The exact date and time, which vary from year to year, are determined earlier.",
+        zh: "確切的日期與時間每年不同，會提前決定。",
+        syntax: '<span class="s-subj">The exact date and time</span>, <span class="s-rc">which vary from year to year</span>, <span class="s-verb">are determined</span> earlier.'
+      },
+      {
+        id: "p2-3",
+        en: "During the Lantern Festival, temple authorities cast two half-moon-shaped wooden blocks to decide the actual schedule.",
+        zh: "在元宵節期間，廟方會擲出兩塊半月形的木塊（擲筊）來決定實際時程。",
+        syntax: 'During the Lantern Festival, <span class="s-subj">temple authorities</span> <span class="s-verb">cast</span> two half-moon-shaped wooden blocks <span class="s-rc">to decide the actual schedule</span>.'
+      },
+      {
+        id: "p2-4",
+        en: "At the chosen time, some 200,000 pilgrims set out from Zhenlan Temple on foot and visit more than 100 temples over the course of nine days.",
+        zh: "在選定的時間，約二十萬名香客從鎮瀾宮徒步出發，在九天期間走訪超過一百間宮廟。",
+        syntax: 'At the chosen time, <span class="s-subj">some 200,000 pilgrims</span> <span class="s-verb"><span class="s-par">set out</span></span> from Zhenlan Temple on foot <span class="s-par">and <span class="s-verb">visit</span></span> more than 100 temples over the course of nine days.'
+      },
+      {
+        id: "p2-5",
+        en: "They are accompanied every step of the way by a statue of Mazu, which is carried in a sedan chair.",
+        zh: "一路上的每一步，都有一尊坐在神轎裡的媽祖神像陪伴著他們。",
+        syntax: '<span class="s-subj">They</span> <span class="s-verb">are accompanied</span> every step of the way by a statue of Mazu, <span class="s-rc">which is carried in a sedan chair</span>.'
+      },
+      {
+        id: "p2-6",
+        en: "Although the pilgrims' strength may wane during the long journey, never do their passion and dedication fade.",
+        zh: "儘管香客們的體力在漫長旅程中可能會衰退，但他們的熱情與奉獻精神絕不消退。",
+        syntax: '<span class="s-par">Although</span> <span class="s-subj">the pilgrims\' strength</span> <span class="s-verb">may wane</span> during the long journey, <span class="s-par">never</span> <span class="s-verb">do</span> <span class="s-subj">their passion and dedication</span> <span class="s-verb">fade</span>.'
+      }
+    ],
+    vocab: [
+      { word: "set out", pos: "phr.", zh: "出發；啟程", ex: "The pilgrim set out again for his final destination." },
+      { word: "exact", pos: "adj. [ɪɡˈzækt]", zh: "精確的；確切的", ex: "The travel agent couldn't give us the exact price." },
+      { word: "authorities", pos: "n. pl. [əˈθɔrətɪz]", zh: "當局；掌權者（temple authorities 廟方）", ex: "Ashley has to contact the transportation authorities." },
+      { word: "cast", pos: "vt. [kæst]", zh: "擲；拋（三態同形：cast-cast-cast）", ex: "Temple authorities cast two half-moon-shaped wooden blocks." },
+      { word: "sedan chair / wane", pos: "n. / vi.", zh: "轎座（神轎）／ 衰退；下降", ex: "The pilgrims' strength may wane during the long journey." }
+    ],
+    teacherScript: [
+      { zh: "進入第二段，這裡一口氣藏了兩個超級重點：一是「非限定關係子句（補述用法）」，二是本課大魔王「否定副詞倒裝句」！", en: "P2 Core: Non-defining Relative Clauses & Negative Adverb Inversion." },
+      { zh: "先看前兩句：The pilgrimage, which honors the sea goddess Mazu, sets out... 還有 The exact date and time, which vary from year to year, are determined... 看到逗號加 which 了嗎？這是補充說明先行詞的「補述用法」，千萬記得不能用 that 取代 which 喔！", en: "Comma + which (non-defining relative clause; never use 'that')." },
+      { zh: "第三句介紹台灣文化「擲筊」的英文怎麼說：temple authorities（廟方）cast two half-moon-shaped wooden blocks！順便記一下，cast 是三態同形動詞 cast-cast-cast。", en: "cast (cast-cast-cast) = 擲；拋。" },
+      { zh: "第四、五句描述起駕盛況：some 200,000 pilgrims，這裡的 some 接數字表示「大約」，他們 on foot（徒步）走訪超過百間宮廟，並被神轎裡的媽祖神像陪伴（are accompanied by...）。", en: "some + number = 大約；on foot = 徒步。" },
+      { zh: "最後第六句請打十顆星！Although the pilgrims' strength may wane..., never do their passion and dedication fade！為了強調「絕不消退」，作者把否定副詞 never 移到子句開頭，後面必須「倒裝」：因為主詞 passion and dedication 是複數、動詞 fade 是一般動詞，所以在主詞前面補上助動詞 do，動詞還原為原形 fade！", en: "Inversion: Never + do + S (their passion and dedication) + V (fade)!" }
+    ],
+    fivePoints: [
+      {
+        icon: "📘",
+        title: "文法與 Usage Tip（本課核心倒裝句）",
+        body: "<b>Never / Seldom / Hardly / Rarely / Barely + be / 助動詞 + S + V...</b>：否定副詞置於句首強調罕見或「絕不」時，必須倒裝。<div class='usage-box'><b>改寫口訣：</b><br>• 有 be/助動詞直接移到主詞前：Never <b>is</b> he late.<br>• 一般動詞則補 do/does/did，動詞還原：Never <b>do</b> their passion and dedication <b>fade</b>.</div>"
+      },
+      { icon: "🧩", title: "句構拆解", body: "本段連用三個「逗號 + which」非限定關係子句（補述用法），分別補充 pilgrimage、date and time、a statue of Mazu，使長句資訊層次分明（不可用 that 代替）。" },
+      { icon: "🔄", title: "語氣轉折", body: "結尾用 <b>Although</b> 讓步（體力衰退）對比 <b>never do... fade</b>（熱情絕不消退），倒裝句將感動與張力推到最高點。" },
+      { icon: "🔗", title: "搭配詞 (Collocations)", body: "<b>set out on foot</b>（徒步出發）、<b>vary from year to year</b>（年年不同）、<b>over the course of</b>（在…期間）、<b>every step of the way</b>（一路上的每一步）。" },
+      { icon: "✍️", title: "寫作架構", body: "「時間軸展開法」：先寫元宵節前置作業（擲筊）→ 起駕出發 → 九天行程陪伴 → 精神昇華收尾，條理清晰。" }
+    ],
+    notes: [
+      { en: "Never / Rarely / Seldom / Hardly + aux. + S + V", zh: "否定副詞置句首倒裝（例：never do their passion and dedication fade）" },
+      { en: "N, which + V...（補述用法）", zh: "非限定關係子句（有逗號，不可用 that 取代 which）" },
+      { en: "set out on foot / cast (cast-cast-cast)", zh: "徒步出發 ／ 擲、拋（擲筊：cast wooden blocks）" },
+      { en: "some + 數字 / vary from year to year", zh: "大約…（如 some 200,000） ／ 每年不同" }
+    ],
+    quiz: [
+      {
+        type: "課本 Note the Details",
+        q: "1. What do the temple authorities do during the Lantern Festival to decide the date and time of the pilgrimage?",
+        options: [
+          "(A) They hold a public vote online.",
+          "(B) They cast two half-moon-shaped wooden blocks.",
+          "(C) They always fix the date on January 1st.",
+          "(D) They ask visitors from central Taiwan to choose."
+        ],
+        ans: 1,
+        clueId: "p2-3",
+        explain: "課文第 3 句指出廟方在元宵節會擲出兩塊半月形木塊（cast two half-moon-shaped wooden blocks）決定時程。"
+      },
+      {
+        type: "是非題",
+        q: "2. (T/F) During the nine-day pilgrimage, about 200,000 pilgrims travel on foot and visit over 100 temples.",
+        options: ["True (正確)", "False (錯誤)"],
+        ans: 0,
+        clueId: "p2-4",
+        explain: "課文第 4 句明確說明 some 200,000 pilgrims set out... on foot and visit more than 100 temples。"
+      },
+      {
+        type: "文法彩蛋題（倒裝句必考）",
+        q: "3. (倒裝句) Although the journey is exhausting, never ______ their passion and dedication fade.",
+        options: ["(A) does", "(B) do", "(C) is", "(D) are"],
+        ans: 1,
+        clueId: "p2-6",
+        explain: "否定副詞 never 置句首須倒裝；主詞 their passion and dedication 為複數，搭配一般動詞原形 fade，故補助動詞 (B) do。"
+      }
+    ]
+  }
+];
+
+// ========================
+// 狀態管理
+// ========================
+const TOTAL_EST_SECONDS = LESSON_SECTIONS.reduce((acc, s) => acc + s.estSeconds, 0); // 380s = 06:20
+const TOTAL_QUIZ_SECTIONS = LESSON_SECTIONS.filter(s => s.quiz && s.quiz.length > 0).length; // 2
+let currentSecIdx = 0;
+let unlockedMaxIdx = 1;
+let currentPage = 1;
+let currentSubMode = 'explain';
+let isSyntaxOn = false;
+let isSubtitleOn = true;
+let isShadowingOn = false;
+let speechRate = 0.98;
+
+let playQueue = [];
+let queueIndex = 0;
+let isPlaying = false;
+let isPaused = false;
+let pauseTimer = null;
+let elapsedSeconds = 0;
+let studyTimer = null;
+let lastSyncSecond = 0;
+
+const quizState = {};
+let studentInfo = { className: "", seatNo: "", studentName: "" };
+
+// ========================
+// 連線模式偵測
+// ========================
+function getConnectionMode() {
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    return 'GAS_NATIVE';
+  }
+  if (GAS_WEB_APP_URL && GAS_WEB_APP_URL.trim().startsWith('https://script.google.com/')) {
+    return 'EXTERNAL_GAS';
+  }
+  return 'OFFLINE_LOCAL';
+}
+
+function updateConnectionBadge() {
+  const mode = getConnectionMode();
+  const badge = document.getElementById('conn-mode-badge');
+  const bar = document.getElementById('student-bar');
+  if (mode === 'GAS_NATIVE') {
+    badge.className = 'badge badge-green';
+    badge.textContent = '☁️ 雲端連線：GAS 試算表模式';
+    bar.classList.remove('offline-warn');
+  } else if (mode === 'EXTERNAL_GAS') {
+    badge.className = 'badge badge-green';
+    badge.textContent = '☁️ 雲端連線：外部網頁 (GitHub) 回傳模式';
+    bar.classList.remove('offline-warn');
+  } else {
+    badge.className = 'badge badge-red';
+    badge.textContent = '⚠️ 本機離線模式（未連試算表）';
+    bar.classList.add('offline-warn');
+  }
+}
+
+// ========================
+// 初始化
+// ========================
+function init() {
+  document.getElementById('total-duration-badge').textContent =
+    `⏱ 影片全長：${formatTime(TOTAL_EST_SECONDS)}（${TOTAL_EST_SECONDS} 秒）`;
+  updateConnectionBadge();
+  loadStudentInfo();
+  renderSectionTabs();
+  renderCurrentSection();
+  updateTimeUI();
+
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.onvoiceschanged = () => {};
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && studentInfo.studentName && elapsedSeconds > lastSyncSecond + 5) {
+      lastSyncSecond = elapsedSeconds;
+      syncToSheet('離開頁面自動保存', true);
+    }
+  });
+}
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+// ========================
+// 學生簽到與試算表同步
+// ========================
+function loadStudentInfo() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('mazu_l09_student') || '{}');
+    if (saved.className || saved.seatNo || saved.studentName) {
+      studentInfo = saved;
+      document.getElementById('inp-class').value = saved.className || '';
+      document.getElementById('inp-seat').value = saved.seatNo || '';
+      document.getElementById('inp-name').value = saved.studentName || '';
+      const statusEl = document.getElementById('sync-status');
+      if (getConnectionMode() === 'OFFLINE_LOCAL') {
+        statusEl.className = 'sync-status warn';
+        statusEl.textContent = `⚠️ 本機離線模式（未連試算表）：請改用 GAS /exec 網址開啟，或於程式碼填入 GAS_WEB_APP_URL`;
+      } else {
+        statusEl.className = 'sync-status';
+        statusEl.textContent = `已記憶：${saved.className} 班 ${saved.seatNo} 號 ${saved.studentName}（請按簽到同步）`;
+      }
+    }
+  } catch (e) {}
+}
+
+function saveStudentInfo(triggerSync) {
+  studentInfo = {
+    className: document.getElementById('inp-class').value.trim(),
+    seatNo: document.getElementById('inp-seat').value.trim(),
+    studentName: document.getElementById('inp-name').value.trim()
+  };
+  if (!studentInfo.className || !studentInfo.seatNo || !studentInfo.studentName) {
+    alert("請完整填寫班級、座號與姓名，老師才能收到您的觀看紀錄喔！");
+    return;
+  }
+  localStorage.setItem('mazu_l09_student', JSON.stringify(studentInfo));
+  if (triggerSync) syncToSheet('開始觀看簽到', false);
+}
+
+function syncToSheet(eventType, useBeacon = false) {
+  if (!studentInfo.className || !studentInfo.seatNo || !studentInfo.studentName) return;
+  const stats = computeStats();
+  const payload = {
+    className: studentInfo.className,
+    seatNo: studentInfo.seatNo,
+    studentName: studentInfo.studentName,
+    eventType: eventType,
+    currentSection: LESSON_SECTIONS[currentSecIdx].label,
+    watchedSeconds: elapsedSeconds,
+    accuracy: stats.accuracyText,
+    completed: stats.completedAll,
+    wrongSummary: stats.wrongList.length ? stats.wrongList.join('；') : '全對無錯題'
+  };
+
+  const statusEl = document.getElementById('sync-status');
+  const mode = getConnectionMode();
+
+  if (mode === 'GAS_NATIVE') {
+    statusEl.className = 'sync-status';
+    statusEl.textContent = "☁️ 同步中...";
+    google.script.run
+      .withSuccessHandler(() => {
+        statusEl.className = 'sync-status';
+        statusEl.textContent = `✅ 已同步至試算表 (${new Date().toLocaleTimeString()})`;
+      })
+      .withFailureHandler(() => {
+        statusEl.className = 'sync-status err';
+        statusEl.textContent = "⚠️ 同步失敗（請確認無痕視窗測試或檢查 Apps Script 執行項目）";
+      })
+      .recordStudentProgress(payload);
+  } else if (mode === 'EXTERNAL_GAS') {
+    const url = GAS_WEB_APP_URL.trim();
+    const jsonStr = JSON.stringify(payload);
+    if (useBeacon && navigator.sendBeacon) {
+      navigator.sendBeacon(url, new Blob([jsonStr], { type: 'text/plain;charset=utf-8' }));
+      return;
+    }
+    statusEl.className = 'sync-status';
+    statusEl.textContent = "☁️ 傳送中...";
+    fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: jsonStr
+    }).then(() => {
+      statusEl.className = 'sync-status';
+      statusEl.textContent = `✅ 已送出至試算表 (${new Date().toLocaleTimeString()})｜請至「觀看與測驗紀錄」分頁查看`;
+    }).catch(() => {
+      statusEl.className = 'sync-status err';
+      statusEl.textContent = "⚠️ 無法連線至 GAS 網址（請確認部署權限為「所有人」）";
+    });
+  } else {
+    statusEl.className = 'sync-status warn';
+    statusEl.textContent = `⚠️ 本機離線模式（資料未傳至試算表！請用 GAS /exec 網址開啟，或填入 GAS_WEB_APP_URL 後上傳 GitHub）`;
+  }
+}
+
+// ========================
+// 介面渲染
+// ========================
+function renderSectionTabs() {
+  const wrap = document.getElementById('section-tabs');
+  wrap.innerHTML = '';
+  LESSON_SECTIONS.forEach((sec, idx) => {
+    const btn = document.createElement('button');
+    const locked = idx > unlockedMaxIdx;
+    btn.className = `sec-tab ${idx === currentSecIdx ? 'active' : ''} ${locked ? 'locked' : ''}`;
+    btn.textContent = locked ? `🔒 ${sec.label}` : sec.label;
+    btn.onclick = () => {
+      if (locked) {
+        alert("請先完成前一段的隨堂測驗（全部答對）即可解鎖本段！");
+        return;
+      }
+      stopPlayback(false);
+      currentSecIdx = idx;
+      renderSectionTabs();
+      renderCurrentSection();
+      switchPage(1);
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function renderCurrentSection() {
+  const sec = LESSON_SECTIONS[currentSecIdx];
+  document.getElementById('p1-title').textContent = sec.title;
+  document.getElementById('p2-title').textContent = `${sec.label}｜老師講解・筆記・測驗`;
+
+  const readingBox = document.getElementById('reading-content');
+  readingBox.innerHTML = sec.sentences.map(s =>
+    `<span class="sentence" id="sent-${s.id}" onclick="speakSingleSentence('${s.id}')">${isSyntaxOn ? s.syntax : s.en}</span> `
+  ).join('');
+
+  const vocabGrid = document.getElementById('vocab-grid');
+  vocabGrid.innerHTML = sec.vocab.map(v => `
+    <div class="vocab-card">
+      <div class="vocab-top">
+        <div>
+          <span class="vocab-word">${v.word}</span>
+          <span class="vocab-pos">${v.pos}</span>
+        </div>
+        <button class="btn btn-sm" onclick="speakWord('${v.word.replace(/'/g, "\\'")}')">🔊</button>
+      </div>
+      <div class="vocab-zh">${v.zh}</div>
+      <div class="vocab-ex">${v.ex}</div>
+    </div>
+  `).join('');
+
+  const explainView = document.getElementById('p2-explain-view');
+  explainView.innerHTML = `<div class="five-grid">${sec.fivePoints.map(pt => `
+    <div class="point-card">
+      <h4>${pt.icon} ${pt.title}</h4>
+      <p>${pt.body}</p>
+    </div>
+  `).join('')}</div>`;
+
+  const notesWrap = document.getElementById('notes-table-wrap');
+  notesWrap.innerHTML = `
+    <table class="notes-table">
+      <thead><tr><th style="width:48%;">英文必抄句型／單字</th><th>中文重點解析</th></tr></thead>
+      <tbody>
+        ${sec.notes.map(n => `
+          <tr>
+            <td class="col-en"><span class="maskable" onclick="this.classList.toggle('revealed')"><strong>${n.en}</strong></span></td>
+            <td class="col-zh"><span class="maskable" onclick="this.classList.toggle('revealed')">${n.zh}</span></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+
+  renderQuiz(sec);
+}
+
+function renderQuiz(sec) {
+  const qWrap = document.getElementById('p2-quiz-view');
+  if (!sec.quiz || sec.quiz.length === 0) {
+    qWrap.innerHTML = `
+      <div class="quiz-item" style="text-align:center;">
+        <p style="font-weight:700;">🎉 開場總覽無需測驗，點擊下方按鈕直接進入 Paragraph 1！</p>
+        <button class="btn btn-primary" onclick="goNextSection()">⏭ 進入 P1 盛況主旨</button>
+      </div>
+    `;
+    return;
+  }
+
+  let html = '';
+  sec.quiz.forEach((item, qIdx) => {
+    const key = `${sec.id}-${qIdx}`;
+    const st = quizState[key] || { solved: false, wrongTried: false };
+    html += `
+      <div class="quiz-item" id="quiz-box-${key}">
+        <div class="quiz-q"><span class="badge badge-blue">${item.type}</span> ${item.q}</div>
+        <div class="quiz-opts">
+          ${item.options.map((opt, oIdx) => {
+            let cls = 'quiz-opt';
+            if (st.solved && oIdx === item.ans) cls += ' correct';
+            return `<button class="${cls}" onclick="answerQuiz('${sec.id}', ${qIdx}, ${oIdx}, this)">${opt}</button>`;
+          }).join('')}
+        </div>
+        <div class="quiz-feedback" id="fb-${key}">
+          ${st.solved ? `<span style="color:#15803d;font-weight:700;">✅ 答對了！${item.explain}</span>` : ''}
+        </div>
+      </div>
+    `;
+  });
+  qWrap.innerHTML = html;
+}
+
+function answerQuiz(secId, qIdx, chosenIdx, btnEl) {
+  const sec = LESSON_SECTIONS.find(s => s.id === secId);
+  const item = sec.quiz[qIdx];
+  const key = `${secId}-${qIdx}`;
+  if (!quizState[key]) {
+    quizState[key] = { solved: false, firstTryCorrect: false, wrongTried: false, qText: item.q, explain: item.explain };
+  }
+  const st = quizState[key];
+  const fb = document.getElementById(`fb-${key}`);
+
+  if (chosenIdx === item.ans) {
+    if (!st.wrongTried && !st.solved) st.firstTryCorrect = true;
+    st.solved = true;
+    btnEl.classList.add('correct');
+    fb.innerHTML = `<span style="color:#15803d;font-weight:700;">✅ 答對了！${item.explain}</span>`;
+    checkSectionUnlock(sec);
+  } else {
+    st.wrongTried = true;
+    btnEl.classList.add('wrong');
+    fb.innerHTML = `
+      <span style="color:#dc2626;font-weight:700;">❌ 再想想看喔！</span>
+      <button class="btn btn-sm btn-amber" onclick="jumpToClue('${item.clueId}')">🔎 回課文找線索</button>
+    `;
+  }
+}
+
+function jumpToClue(sentenceId) {
+  switchPage(1);
+  setTimeout(() => {
+    const el = document.getElementById(`sent-${sentenceId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.remove('clue-flash');
+      void el.offsetWidth;
+      el.classList.add('clue-flash');
+      setTimeout(() => el.classList.remove('clue-flash'), 3200);
+    }
+  }, 100);
+}
+
+function checkSectionUnlock(sec) {
+  const allSolved = sec.quiz.every((_, idx) => quizState[`${sec.id}-${idx}`]?.solved);
+  if (allSolved) {
+    if (currentSecIdx + 1 > unlockedMaxIdx && currentSecIdx + 1 < LESSON_SECTIONS.length) {
+      unlockedMaxIdx = currentSecIdx + 1;
+      renderSectionTabs();
+      syncToSheet(`完成 ${sec.label} 測驗`);
+    }
+    if (currentSecIdx === LESSON_SECTIONS.length - 1) {
+      syncToSheet('全課通關 (P1–P2)');
+      setTimeout(() => openAchievementModal(), 600);
+    }
+  }
+}
+
+// ========================
+// 頁面與模式切換
+// ========================
+function switchPage(pageNum) {
+  currentPage = pageNum;
+  document.getElementById('page-1').classList.toggle('active', pageNum === 1);
+  document.getElementById('page-2').classList.toggle('active', pageNum === 2);
+  document.getElementById('tab-page1').classList.toggle('active', pageNum === 1);
+  document.getElementById('tab-page2').classList.toggle('active', pageNum === 2);
+}
+
+function switchSubMode(mode) {
+  currentSubMode = mode;
+  document.getElementById('p2-explain-view').style.display = mode === 'explain' ? 'block' : 'none';
+  document.getElementById('p2-notes-view').style.display = mode === 'notes' ? 'block' : 'none';
+  document.getElementById('p2-quiz-view').style.display = mode === 'quiz' ? 'block' : 'none';
+  document.getElementById('sub-explain').classList.toggle('active', mode === 'explain');
+  document.getElementById('sub-notes').classList.toggle('active', mode === 'notes');
+  document.getElementById('sub-quiz').classList.toggle('active', mode === 'quiz');
+}
+
+function toggleSyntax() {
+  isSyntaxOn = !isSyntaxOn;
+  document.getElementById('page-1').classList.toggle('syntax-on', isSyntaxOn);
+  document.getElementById('btn-syntax').classList.toggle('btn-active', isSyntaxOn);
+  renderCurrentSection();
+}
+
+function toggleMask(lang) {
+  const wrap = document.getElementById('notes-table-wrap');
+  if (lang === 'zh') {
+    wrap.classList.toggle('mask-zh');
+    document.getElementById('btn-mask-zh').classList.toggle('btn-active');
+  } else {
+    wrap.classList.toggle('mask-en');
+    document.getElementById('btn-mask-en').classList.toggle('btn-active');
+  }
+}
+
+function clearMasks() {
+  const wrap = document.getElementById('notes-table-wrap');
+  wrap.classList.remove('mask-zh', 'mask-en');
+  document.getElementById('btn-mask-zh').classList.remove('btn-active');
+  document.getElementById('btn-mask-en').classList.remove('btn-active');
+  wrap.querySelectorAll('.revealed').forEach(el => el.classList.remove('revealed'));
+}
+
+function goNextSection() {
+  if (currentSecIdx + 1 >= LESSON_SECTIONS.length) {
+    openAchievementModal();
+    return;
+  }
+  if (currentSecIdx + 1 > unlockedMaxIdx) {
+    alert("請先完成本段隨堂測驗（全部答對）才能解鎖下一段喔！");
+    switchPage(2);
+    switchSubMode('quiz');
+    return;
+  }
+  stopPlayback(false);
+  currentSecIdx++;
+  renderSectionTabs();
+  renderCurrentSection();
+  switchPage(1);
+}
+
+// ========================
+// 語音引擎
+// ========================
+function pickVoice(langPrefix) {
+  const voices = window.speechSynthesis.getVoices();
+  if (langPrefix === 'zh') {
+    const preferred = ['HsiaoChen', 'YunJhe', 'Google 國語（臺灣）', 'Meijia', 'zh-TW'];
+    for (const name of preferred) {
+      const found = voices.find(v => (v.name && v.name.includes(name)) || (v.lang && v.lang.toLowerCase().includes(name.toLowerCase())));
+      if (found) return found;
+    }
+    return voices.find(v => v.lang && v.lang.startsWith('zh')) || null;
+  } else {
+    const preferredEn = ['Jenny', 'Aria', 'Guy', 'Google US English', 'Samantha', 'en-US'];
+    for (const name of preferredEn) {
+      const found = voices.find(v => (v.name && v.name.includes(name)) || (v.lang && v.lang.toLowerCase().includes(name.toLowerCase())));
+      if (found) return found;
+    }
+    return voices.find(v => v.lang && v.lang.startsWith('en')) || null;
+  }
+}
+
+function splitChineseChunks(text) {
+  return text.split(/(?<=[，。！？；：])/).map(t => t.trim()).filter(Boolean);
+}
+
+function buildSectionQueue(secIdx) {
+  const sec = LESSON_SECTIONS[secIdx];
+  const q = [];
+
+  sec.sentences.forEach(s => {
+    q.push({
+      type: 'en',
+      secIdx,
+      page: 1,
+      sentId: s.id,
+      text: s.en,
+      subMain: s.en,
+      subZh: s.zh,
+      pauseAfter: isShadowingOn ? 2500 : 350
+    });
+  });
+
+  sec.teacherScript.forEach(line => {
+    const chunks = splitChineseChunks(line.zh);
+    chunks.forEach((chunk, i) => {
+      q.push({
+        type: 'zh',
+        secIdx,
+        page: 2,
+        subMode: 'explain',
+        text: chunk,
+        subMain: chunk,
+        subZh: line.en,
+        pauseAfter: i === chunks.length - 1 ? 380 : 280
+      });
+    });
+  });
+
+  q.push({
+    type: 'zh',
+    secIdx,
+    page: 2,
+    subMode: 'notes',
+    text: "現在畫面來到本段筆記重點，同學可以按暫停把表格抄下來，或是點選遮住中文、遮住英文自我測驗喔！",
+    subMain: "📝 本段筆記重點：可隨時暫停抄寫或使用遮罩自測。",
+    subZh: "Active Recall: Hide Chinese or English to test yourself.",
+    pauseAfter: 400
+  });
+
+  if (sec.quiz && sec.quiz.length > 0) {
+    q.push({
+      type: 'action',
+      secIdx,
+      page: 2,
+      subMode: 'quiz',
+      subMain: "✅ 請完成本段隨堂測驗，全部答對就能解鎖下一段！",
+      subZh: "Complete the Check-up Quiz to unlock the next paragraph."
+    });
+  } else {
+    q.push({
+      type: 'action',
+      secIdx,
+      page: 1,
+      autoNext: true,
+      subMain: "開場完成！準備進入 Paragraph 1。",
+      subZh: "Moving to Paragraph 1..."
+    });
+  }
+  return q;
+}
+
+function playOrResume() {
+  if (!('speechSynthesis' in window)) {
+    alert("您的瀏覽器不支援語音朗讀，請使用 Chrome / Edge / Safari。");
+    return;
+  }
+  if (isPaused && playQueue.length > 0) {
+    isPaused = false;
+    isPlaying = true;
+    startStudyTimer();
+    document.getElementById('status-badge').textContent = "▶ 播放中";
+    runQueueItem();
+    return;
+  }
+  if (isPlaying) return;
+
+  playQueue = buildSectionQueue(currentSecIdx);
+  queueIndex = 0;
+  isPlaying = true;
+  isPaused = false;
+  startStudyTimer();
+  document.getElementById('status-badge').textContent = "▶ 播放中";
+  if (studentInfo.studentName) syncToSheet(`開始播放 ${LESSON_SECTIONS[currentSecIdx].label}`);
+  runQueueItem();
+}
+
+function runQueueItem() {
+  if (!isPlaying || isPaused) return;
+  if (queueIndex >= playQueue.length) {
+    isPlaying = false;
+    document.getElementById('status-badge').textContent = "本段播放完畢";
+    return;
+  }
+
+  const item = playQueue[queueIndex];
+  switchPage(item.page);
+  if (item.page === 2 && item.subMode) switchSubMode(item.subMode);
+
+  document.querySelectorAll('.sentence.speaking').forEach(el => el.classList.remove('speaking'));
+  if (item.sentId) {
+    const el = document.getElementById(`sent-${item.sentId}`);
+    if (el) {
+      el.classList.add('speaking');
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  document.getElementById('sub-main').textContent = item.subMain || '';
+  document.getElementById('sub-zh').textContent = item.subZh || '';
+
+  if (item.type === 'action') {
+    isPlaying = false;
+    document.getElementById('status-badge').textContent = item.autoNext ? "前往下一段" : "✏️ 請作答測驗";
+    if (item.autoNext) {
+      setTimeout(() => {
+        currentSecIdx = 1;
+        renderSectionTabs();
+        renderCurrentSection();
+        playOrResume();
+      }, 900);
+    }
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(item.text);
+  utter.rate = speechRate;
+  const v = pickVoice(item.type);
+  if (v) utter.voice = v;
+  utter.lang = item.type === 'zh' ? 'zh-TW' : 'en-US';
+
+  utter.onend = () => {
+    if (!isPlaying || isPaused) return;
+    const waitMs = item.type === 'en' ? (isShadowingOn ? 2500 : 350) : (item.pauseAfter || 300);
+    if (item.type === 'en' && isShadowingOn) {
+      document.getElementById('status-badge').textContent = "🗣️ 跟讀停頓 (2.5s)";
+    }
+    pauseTimer = setTimeout(() => {
+      if (!isPlaying || isPaused) return;
+      document.getElementById('status-badge').textContent = "▶ 播放中";
+      queueIndex++;
+      runQueueItem();
+    }, waitMs);
+  };
+  window.speechSynthesis.speak(utter);
+}
+
+function pausePlayback() {
+  if (!isPlaying) return;
+  isPaused = true;
+  isPlaying = false;
+  clearTimeout(pauseTimer);
+  window.speechSynthesis.cancel();
+  stopStudyTimer();
+  document.getElementById('status-badge').textContent = "⏸ 已暫停（按播放接續）";
+  if (studentInfo.studentName && elapsedSeconds - lastSyncSecond >= 15) {
+    lastSyncSecond = elapsedSeconds;
+    syncToSheet('暫停時自動保存進度');
+  }
+}
+
+function stopPlayback(resetTimer = true) {
+  isPlaying = false;
+  isPaused = false;
+  clearTimeout(pauseTimer);
+  window.speechSynthesis.cancel();
+  stopStudyTimer();
+  queueIndex = 0;
+  playQueue = [];
+  document.querySelectorAll('.sentence.speaking').forEach(el => el.classList.remove('speaking'));
+  if (resetTimer) {
+    elapsedSeconds = 0;
+    lastSyncSecond = 0;
+    updateTimeUI();
+  }
+  document.getElementById('status-badge').textContent = "⏹ 已停止";
+}
+
+function speakWord(word) {
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(word);
+  u.lang = 'en-US';
+  u.rate = speechRate;
+  const v = pickVoice('en');
+  if (v) u.voice = v;
+  window.speechSynthesis.speak(u);
+}
+
+function speakSingleSentence(sentId) {
+  const sec = LESSON_SECTIONS[currentSecIdx];
+  const s = sec.sentences.find(x => x.id === sentId);
+  if (!s) return;
+  window.speechSynthesis.cancel();
+  document.querySelectorAll('.sentence.speaking').forEach(el => el.classList.remove('speaking'));
+  const el = document.getElementById(`sent-${sentId}`);
+  if (el) el.classList.add('speaking');
+  document.getElementById('sub-main').textContent = s.en;
+  document.getElementById('sub-zh').textContent = s.zh;
+  const u = new SpeechSynthesisUtterance(s.en);
+  u.lang = 'en-US';
+  u.rate = speechRate;
+  const v = pickVoice('en');
+  if (v) u.voice = v;
+  u.onend = () => el && el.classList.remove('speaking');
+  window.speechSynthesis.speak(u);
+}
+
+function speakCurrentEnglishOnly() {
+  stopPlayback(false);
+  const sec = LESSON_SECTIONS[currentSecIdx];
+  playQueue = sec.sentences.map(s => ({
+    type: 'en', secIdx: currentSecIdx, page: 1, sentId: s.id,
+    text: s.en, subMain: s.en, subZh: s.zh, pauseAfter: isShadowingOn ? 2500 : 350
+  }));
+  queueIndex = 0;
+  isPlaying = true;
+  isPaused = false;
+  startStudyTimer();
+  runQueueItem();
+}
+
+// ========================
+// 計時、進度條與控制開關
+// ========================
+function startStudyTimer() {
+  if (studyTimer) return;
+  studyTimer = setInterval(() => {
+    elapsedSeconds++;
+    updateTimeUI();
+    if (elapsedSeconds - lastSyncSecond >= 60) {
+      lastSyncSecond = elapsedSeconds;
+      syncToSheet('每分鐘進度自動回傳');
+    }
+  }, 1000);
+}
+
+function stopStudyTimer() {
+  clearInterval(studyTimer);
+  studyTimer = null;
+}
+
+function updateTimeUI() {
+  const pct = Math.min(100, (elapsedSeconds / TOTAL_EST_SECONDS) * 100);
+  document.getElementById('progress-fill').style.width = `${pct}%`;
+  document.getElementById('time-label').textContent = `${formatTime(elapsedSeconds)} / ${formatTime(TOTAL_EST_SECONDS)}`;
+}
+
+function seekByClick(e) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  elapsedSeconds = Math.floor(ratio * TOTAL_EST_SECONDS);
+  updateTimeUI();
+}
+
+function updateRate(val) {
+  speechRate = parseFloat(val);
+}
+
+function toggleSubtitle() {
+  isSubtitleOn = !isSubtitleOn;
+  document.getElementById('subtitle-bar').classList.toggle('hidden', !isSubtitleOn);
+  const btn = document.getElementById('btn-sub');
+  btn.classList.toggle('btn-active', isSubtitleOn);
+  btn.textContent = isSubtitleOn ? '💬 中英字幕：開' : '💬 中英字幕：關';
+}
+
+function toggleShadowing() {
+  isShadowingOn = !isShadowingOn;
+  const btn = document.getElementById('btn-shadow');
+  btn.classList.toggle('btn-active', isShadowingOn);
+  btn.textContent = isShadowingOn ? '🗣️ 跟讀模式：開 (2.5s)' : '🗣️ 跟讀模式：關';
+}
+
+async function toggleLandscape() {
+  const btn = document.getElementById('btn-landscape');
+  const isForced = document.body.classList.contains('force-landscape');
+  if (isForced) {
+    document.body.classList.remove('force-landscape');
+    btn.classList.remove('btn-active');
+    if (screen.orientation && screen.orientation.unlock) {
+      try { screen.orientation.unlock(); } catch (e) {}
+    }
+    return;
+  }
+  try {
+    if (document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+    }
+    if (screen.orientation && screen.orientation.lock) {
+      await screen.orientation.lock('landscape');
+      btn.classList.add('btn-active');
+      return;
+    }
+  } catch (e) {}
+  document.body.classList.add('force-landscape');
+  btn.classList.add('btn-active');
+}
+
+// ========================
+// 成就總結卡
+// ========================
+function computeStats() {
+  const totalQ = LESSON_SECTIONS.reduce((acc, s) => acc + (s.quiz ? s.quiz.length : 0), 0);
+  const vals = Object.values(quizState);
+  const solvedCount = vals.filter(v => v.solved).length;
+  const firstTryCount = vals.filter(v => v.firstTryCorrect).length;
+  const acc = totalQ > 0 ? Math.round((firstTryCount / totalQ) * 100) : 0;
+  const wrongList = vals.filter(v => v.wrongTried).map(v => `${v.qText} → ${v.explain}`);
+  const doneSections = LESSON_SECTIONS.filter(s => s.quiz && s.quiz.length > 0 && s.quiz.every((_, i) => quizState[`${s.id}-${i}`]?.solved)).length;
+  return {
+    totalQ,
+    solvedCount,
+    accuracyText: `${acc}%`,
+    doneSections,
+    completedAll: doneSections === TOTAL_QUIZ_SECTIONS,
+    wrongList
+  };
+}
+
+function openAchievementModal() {
+  const st = computeStats();
+  document.getElementById('ach-time').textContent = formatTime(elapsedSeconds);
+  document.getElementById('ach-acc').textContent = st.accuracyText;
+  document.getElementById('ach-done').textContent = `${st.doneSections} / ${TOTAL_QUIZ_SECTIONS}`;
+  const ul = document.getElementById('ach-wrong-list');
+  if (st.wrongList.length === 0) {
+    ul.innerHTML = '<li>太棒了！目前沒有錯題紀錄，觀念非常紮實！</li>';
+  } else {
+    ul.innerHTML = st.wrongList.map(w => `<li>${w}</li>`).join('');
+  }
+  document.getElementById('achievement-modal').classList.add('show');
+}
+
+function closeAchievementModal() {
+  document.getElementById('achievement-modal').classList.remove('show');
+}
+
+function copyLearningLog() {
+  const st = computeStats();
+  const text = [
+    `【高中英文數位課學習紀錄】L09 Mazu Mania (P1–P2)`,
+    `學生：${studentInfo.className || '未填'} 班 ${studentInfo.seatNo || '未填'} 號 ${studentInfo.studentName || '未填'}`,
+    `累計學習時間：${formatTime(elapsedSeconds)}（${elapsedSeconds} 秒）`,
+    `一次答對率：${st.accuracyText}（已完成 ${st.doneSections}/${TOTAL_QUIZ_SECTIONS} 段）`,
+    `錯題觀念：${st.wrongList.length ? st.wrongList.join(' | ') : '全對無錯題'}`
+  ].join('\n');
+  navigator.clipboard.writeText(text).then(() => alert("已複製學習紀錄！可直接貼到班級群組或作業區。"));
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
